@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Закрытая страница</title>
+<style>
+:root{--bg:#fff;--ink:#111;--ink-3:#888;--line:#e4e4e4;--err:#c62828}
+@media (prefers-color-scheme: dark){:root{--bg:#111;--ink:#eee;--ink-3:#888;--line:#333;--err:#ef6b6b}}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,Inter,sans-serif}
+.w{min-height:100%;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
+form{width:100%;max-width:320px;display:flex;flex-direction:column;gap:10px}
+h1{font-size:17px;font-weight:600;margin:0 0 4px}
+input,button{font:inherit;padding:11px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+button{background:var(--ink);color:var(--bg);border:0;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+#m{min-height:20px;font-size:13px;color:var(--ink-3)}#m.e{color:var(--err)}
+</style></head><body><div class="w"><form id="f" action="javascript:void 0" onsubmit="return false">
+<h1>Закрытая страница</h1>
+<input id="p" type="password" placeholder="Пароль" autocomplete="current-password" autofocus required>
+<button id="b" type="submit">Открыть</button><div id="m"></div>
+</form></div>
+<script>
+(()=>{
+const S="gI33Fz0zWKNgdskLe9uYzw==",I="Rp/Z/dXNKJNSn23V",N=600000,K="vmst-k-gI33Fz0z";
+const D=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function open_(key){
+  if(document.readyState!=="complete") await new Promise(r=>addEventListener("load",r,{once:true}));
+  const ct=D(document.getElementById("ct").textContent.trim());
+  const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:D(I)},key,ct);
+  return new TextDecoder().decode(pt);
+}
+function show(html){document.open();document.write(html);document.close();}
+async function derive(pw){
+  const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2",salt:D(S),iterations:N,hash:"SHA-256"},base,{name:"AES-GCM",length:256},true,["decrypt"]);
+}
+window.addEventListener("load",async()=>{let raw=null;try{raw=localStorage.getItem(K)}catch(e){}
+  if(raw){try{const k=await crypto.subtle.importKey("raw",D(raw),"AES-GCM",false,["decrypt"]);show(await open_(k));return}catch(e){try{localStorage.removeItem(K)}catch(_){}}}});
+document.getElementById("f").onsubmit=async e=>{e.preventDefault();
+  const m=document.getElementById("m"),bt=document.getElementById("b");m.className="";m.textContent="Проверяю…";bt.disabled=true;
+  try{const k=await derive(document.getElementById("p").value);
+    const raw=new Uint8Array(await crypto.subtle.exportKey("raw",k));
+    const html=await open_(k);
+    try{localStorage.setItem(K,btoa(String.fromCharCode(...raw)))}catch(_){}
+    show(html);
+  }catch(err){m.className="e";m.textContent="Неверный пароль";bt.disabled=false}};
+})();
+</script>
+<script id="ct" type="application/octet-stream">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</script>
+</body></html>
