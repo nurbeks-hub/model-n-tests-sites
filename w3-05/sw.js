@@ -29,7 +29,10 @@ self.addEventListener("fetch", e => {
     try {
       const m = await manifest(), hit = m[rel];
       if (!hit) return new Response("not found", { status: 404 });
-      const buf = await dec(hit[0]), h = { "Content-Type": hit[1], "Cache-Control": "no-store", "Accept-Ranges": "bytes" };
+      let buf;
+      if (Array.isArray(hit[0])) { const parts = await Promise.all(hit[0].map(dec)); const u = new Uint8Array(parts.reduce((n, p) => n + p.byteLength, 0)); let o = 0; for (const p of parts) { u.set(new Uint8Array(p), o); o += p.byteLength; } buf = u.buffer; }
+      else buf = await dec(hit[0]);
+      const h = { "Content-Type": hit[1], "Cache-Control": "no-store", "Accept-Ranges": "bytes" };
       const rg = /^bytes=(\d*)-(\d*)$/.exec(e.request.headers.get("range") || "");
       if (rg) {
         const n = buf.byteLength; let a = rg[1] === "" ? Math.max(0, n - Number(rg[2])) : Number(rg[1]), b = rg[1] !== "" && rg[2] !== "" ? Math.min(Number(rg[2]), n - 1) : n - 1;
